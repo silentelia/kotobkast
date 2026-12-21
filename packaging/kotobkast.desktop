@@ -2,7 +2,7 @@
 Type=Application
 Version=1.0
 Name=KotobKast
-Name[ar]=كُتُب كاست
+Name[ar]=كتب كاست
 GenericName=Dialogue audio maker
 GenericName[ar]=تحويل سكريبت لحوار صوتي
 Comment=Turn a written script into one audio file of a spoken dialogue, up to four voices

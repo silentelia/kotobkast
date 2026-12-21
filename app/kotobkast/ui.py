@@ -9,9 +9,19 @@ import time
 import unicodedata
 from string import Template
 
-from PySide6.QtCore import QSettings, Qt, QThread, Signal
-from PySide6.QtGui import QFont, QFontDatabase, QIcon, QPixmap, QTextCursor
+from PySide6.QtCore import QPoint, QSettings, Qt, QThread, Signal
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontDatabase,
+    QIcon,
+    QPainter,
+    QPixmap,
+    QPolygon,
+    QTextCursor,
+)
 from PySide6.QtWidgets import (
+    QApplication,
     QButtonGroup,
     QCheckBox,
     QComboBox,
@@ -28,8 +38,11 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QProxyStyle,
+    QStyle,
     QScrollArea,
     QSizePolicy,
+    QStyleOptionSpinBox,
     QDoubleSpinBox,
     QSpinBox,
     QSlider,
@@ -169,6 +182,14 @@ QPlainTextEdit#Log { font-size: 13px; }
 QPushButton { background: $btn_bg; border: 1px solid $input_border; border-radius: 9px; padding: 7px 14px; color: $fg; }
 QPushButton:hover { background: $btn_hover; }
 QPushButton:disabled { color: $disabled_fg; background: $disabled_bg; border-color: $border; }
+QSpinBox::up-button, QDoubleSpinBox::up-button {
+    subcontrol-origin: border; subcontrol-position: top left;
+    width: 16px; margin: 2px 2px 0 2px; border: none; background: transparent;
+}
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    subcontrol-origin: border; subcontrol-position: bottom left;
+    width: 16px; margin: 0 2px 2px 2px; border: none; background: transparent;
+}
 QSpinBox:disabled, QDoubleSpinBox:disabled, QLineEdit:disabled, QComboBox:disabled,
 QPlainTextEdit:disabled { color: $disabled_fg; background: $disabled_bg; border-color: $border; }
 QLabel:disabled { color: $disabled_fg; }
@@ -299,6 +320,126 @@ def tashkeel_bar(edit, notify) -> QWidget:
     layout.addWidget(strip)
     layout.addStretch(1)
     return row
+
+
+def paint_spin_arrows(box):
+    """Draw the two arrows on a spin box, because a stylesheet leaves them blank.
+
+    Qt paints the spin arrows from the widget palette, and this app sets its
+    colours in the stylesheet instead, so on the dark theme the arrow came out
+    the same colour as the field. These are plain triangles in the theme colour,
+    placed exactly where the style puts the two buttons.
+    """
+    option = QStyleOptionSpinBox()
+    box.initStyleOption(option)
+    style = box.style()
+    up = style.subControlRect(
+        QStyle.ComplexControl.CC_SpinBox, option, QStyle.SubControl.SC_SpinBoxUp, box
+    )
+    down = style.subControlRect(
+        QStyle.ComplexControl.CC_SpinBox, option, QStyle.SubControl.SC_SpinBoxDown, box
+    )
+    color = QColor(ARROW_STYLE.arrow_color if ARROW_STYLE is not None else "#101828")
+    if not box.isEnabled():
+        color.setAlpha(110)
+    painter = QPainter(box)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(color)
+    for rect, pointing_up in ((up, True), (down, False)):
+        if rect.width() < 4 or rect.height() < 4:
+            continue
+        half = max(2, min(rect.width(), rect.height()) // 4)
+        center = rect.center()
+        if pointing_up:
+            points = [
+                QPoint(center.x() - half, center.y() + half // 2),
+                QPoint(center.x() + half, center.y() + half // 2),
+                QPoint(center.x(), center.y() - half),
+            ]
+        else:
+            points = [
+                QPoint(center.x() - half, center.y() - half // 2),
+                QPoint(center.x() + half, center.y() - half // 2),
+                QPoint(center.x(), center.y() + half),
+            ]
+        painter.drawPolygon(QPolygon(points))
+    painter.end()
+
+
+class ArrowSpinBox(QSpinBox):
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        paint_spin_arrows(self)
+
+
+class ArrowDoubleSpinBox(QDoubleSpinBox):
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        paint_spin_arrows(self)
+
+
+class ArrowStyle(QProxyStyle):
+    """Draw the spin-box arrows, which a stylesheet otherwise leaves blank.
+
+    Qt paints them from the widget palette, and the app sets its colours in the
+    stylesheet instead, so on a dark theme the arrow came out the same colour as
+    the field. These are plain triangles in the theme's text colour.
+    """
+
+    def __init__(self, base=None):
+        super().__init__(base)
+        self.arrow_color = "#101828"
+
+    def drawPrimitive(self, element, option, painter, widget=None):
+        up = element in (
+            QStyle.PrimitiveElement.PE_IndicatorSpinUp,
+            QStyle.PrimitiveElement.PE_IndicatorArrowUp,
+        )
+        down = element in (
+            QStyle.PrimitiveElement.PE_IndicatorSpinDown,
+            QStyle.PrimitiveElement.PE_IndicatorArrowDown,
+        )
+        if not (up or down):
+            return super().drawPrimitive(element, option, painter, widget)
+        rect = option.rect
+        size = max(4, min(rect.width(), rect.height()))
+        half = max(2, size // 4)
+        center = rect.center()
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(self.arrow_color))
+        if up:
+            points = [
+                QPoint(center.x() - half, center.y() + half // 2),
+                QPoint(center.x() + half, center.y() + half // 2),
+                QPoint(center.x(), center.y() - half),
+            ]
+        else:
+            points = [
+                QPoint(center.x() - half, center.y() - half // 2),
+                QPoint(center.x() + half, center.y() - half // 2),
+                QPoint(center.x(), center.y() + half),
+            ]
+        painter.drawPolygon(QPolygon(points))
+        painter.restore()
+
+
+ARROW_STYLE = None
+
+
+def install_arrow_style(theme: str = "light"):
+    """Put ArrowStyle on the application once, and colour it for the theme."""
+    global ARROW_STYLE
+    app = QApplication.instance()
+    if app is None:
+        return None
+    if ARROW_STYLE is None:
+        ARROW_STYLE = ArrowStyle(app.style())
+        app.setStyle(ARROW_STYLE)
+    ARROW_STYLE.arrow_color = THEMES.get(theme, THEMES["light"])["fg"]
+    return ARROW_STYLE
 
 
 def stylesheet(theme: str) -> str:
@@ -520,6 +661,7 @@ class MainWindow(QMainWindow):
         self.started_at = 0.0
         self.current_out = ""
         self.theme = "dark" if str(self.settings.value("theme", "light")) == "dark" else "light"
+        install_arrow_style(self.theme)
         self.clones = [
             {
                 "path": str(self.settings.value(f"clone_path_{number}", "") or ""),
@@ -736,7 +878,7 @@ class MainWindow(QMainWindow):
         out_layout.addLayout(out_row)
         gap_row = QHBoxLayout()
         gap_row.addWidget(QLabel("سكوت بين كل جملة والتانية", objectName="Hint"))
-        self.gap_spin = QDoubleSpinBox()
+        self.gap_spin = ArrowDoubleSpinBox()
         self.gap_spin.setRange(0.0, 3.0)
         self.gap_spin.setSingleStep(0.1)
         self.gap_spin.setDecimals(1)
@@ -776,7 +918,7 @@ class MainWindow(QMainWindow):
             box.setSpacing(6)
             box.addWidget(QLabel(label, objectName="Hint"))
             if widget == "speed_spin":
-                self.speed_spin = QDoubleSpinBox()
+                self.speed_spin = ArrowDoubleSpinBox()
                 self.speed_spin.setMinimumWidth(96)
                 self.speed_spin.setRange(0.5, 2.0)
                 self.speed_spin.setSingleStep(0.05)
@@ -784,7 +926,7 @@ class MainWindow(QMainWindow):
                 self.speed_spin.setValue(float(self.settings.value("speed", 1.0)))
                 control = self.speed_spin
             elif widget == "steps_spin":
-                self.steps_spin = QSpinBox()
+                self.steps_spin = ArrowSpinBox()
                 self.steps_spin.setMinimumWidth(96)
                 self.steps_spin.setRange(8, 64)
                 self.steps_spin.setSingleStep(8)
@@ -792,7 +934,7 @@ class MainWindow(QMainWindow):
                 self.steps_spin.setValue(int(self.settings.value("num_step", 32)))
                 control = self.steps_spin
             else:
-                self.guidance_spin = QDoubleSpinBox()
+                self.guidance_spin = ArrowDoubleSpinBox()
                 self.guidance_spin.setMinimumWidth(96)
                 self.guidance_spin.setRange(0.5, 5.0)
                 self.guidance_spin.setSingleStep(0.1)
@@ -817,7 +959,9 @@ class MainWindow(QMainWindow):
         self.language_combo.currentIndexChanged.connect(self.on_language_changed)
         language_box.addWidget(self.language_combo)
         second_row.addLayout(language_box)
-        self.normalize_check = QCheckBox("تطبيع النص")
+        self.normalize_check = QPushButton("تطبيع النص", objectName="Toggle")
+        self.normalize_check.setCheckable(True)
+        self.normalize_check.setCursor(Qt.CursorShape.PointingHandCursor)
         self.normalize_check.setChecked(bool(self.settings.value("normalize", True, type=bool)))
         self.normalize_check.setToolTip(
             "بيحوّل الأرقام والمواعيد والعملات والاختصارات لكلام منطوق: «3:30» تبقى «تلاتة ونص». "
@@ -909,6 +1053,7 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------ theme
     def apply_theme(self, theme: str):
         self.theme = "dark" if theme == "dark" else "light"
+        install_arrow_style(self.theme)
         self.setStyleSheet(stylesheet(self.theme))
         if hasattr(self, "theme_button"):
             self.theme_button.setText("نهاري" if self.theme == "dark" else "ليلي")

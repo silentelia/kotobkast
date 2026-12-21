@@ -10,7 +10,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from . import __version__
-from .ui import APP_NAME, MainWindow, app_icon, pick_font
+from .ui import APP_NAME, MainWindow, app_icon, install_arrow_style, pick_font
 
 
 def main(argv=None):
@@ -38,6 +38,7 @@ def main(argv=None):
     app.setApplicationVersion(__version__)
     app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
     app.setFont(pick_font())
+    install_arrow_style()
 
     window = MainWindow(force_mock=args.mock)
     app.aboutToQuit.connect(window.shutdown)

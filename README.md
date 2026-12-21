@@ -1,4 +1,4 @@
-# KotobKast 1.5.4
+# KotobKast 1.5.5 — كتب كاست
 
 **English** · [العربية](#كتب-كاست-بالعربي)
 
@@ -18,11 +18,11 @@ as one audio file on top of **VoiceTut-TTS**.
 
 | | |
 |---|---|
-| Ubuntu package (.deb) | [kotobkast_1.5.4_all.deb](https://github.com/silentelia/kotobkast/releases/download/v1.5.4/kotobkast_1.5.4_all.deb) |
-| Source code | [kotobkast-1.5.4-source.tar.gz](https://github.com/silentelia/kotobkast/releases/download/v1.5.4/kotobkast-1.5.4-source.tar.gz) |
+| Ubuntu package (.deb) | [kotobkast_1.5.5_all.deb](https://github.com/silentelia/kotobkast/releases/download/v1.5.5/kotobkast_1.5.5_all.deb) |
+| Source code | [kotobkast-1.5.5-source.tar.gz](https://github.com/silentelia/kotobkast/releases/download/v1.5.5/kotobkast-1.5.5-source.tar.gz) |
 
 ```
-sudo apt install ./kotobkast_1.5.4_all.deb
+sudo apt install ./kotobkast_1.5.5_all.deb
 ```
 
 VoiceTut-TTS is not included; it is installed separately. The app finds it on its
@@ -262,13 +262,13 @@ distributed here.
 
 | | |
 |---|---|
-| حزمة أوبونتو (.deb) | [kotobkast_1.5.4_all.deb](https://github.com/silentelia/kotobkast/releases/download/v1.5.4/kotobkast_1.5.4_all.deb) |
-| الكود المصدري | [kotobkast-1.5.4-source.tar.gz](https://github.com/silentelia/kotobkast/releases/download/v1.5.4/kotobkast-1.5.4-source.tar.gz) |
+| حزمة أوبونتو (.deb) | [kotobkast_1.5.5_all.deb](https://github.com/silentelia/kotobkast/releases/download/v1.5.5/kotobkast_1.5.5_all.deb) |
+| الكود المصدري | [kotobkast-1.5.5-source.tar.gz](https://github.com/silentelia/kotobkast/releases/download/v1.5.5/kotobkast-1.5.5-source.tar.gz) |
 
 طريقة التركيب:
 
 ```
-sudo apt install ./kotobkast_1.5.4_all.deb
+sudo apt install ./kotobkast_1.5.5_all.deb
 ```
 
 محرك VoiceTut-TTS غير مضمَّن في الحزمة، ويُثبَّت بشكل منفصل. البرنامج يبحث عنه

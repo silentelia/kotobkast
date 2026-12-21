@@ -5,7 +5,7 @@ Maintainer: Silent Elia <neocairoan@gmail.com>
 Architecture: all
 Depends: python3 (>= 3.9), python3-pyside6.qtwidgets | python3-pyside6.qtbase | python3-pyside6, python3-requests, python3-pypdf, ffmpeg
 Recommends: fonts-noto-core, poppler-utils, ghostscript
-Description: KotobKast, dialogue audio from a written script
+Description: KotobKast (كتب كاست), dialogue audio from a written script
  A small desktop app that reads a script written as "Name: text" lines, sends
  each line to one of up to four chosen voices through VoiceTut-TTS, and writes
  the whole dialogue as a single MP3 file. Any of the four voices can be a cloned

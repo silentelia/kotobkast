@@ -443,6 +443,53 @@ def main():
     from kotobkast import __version__ as app_version
     check("the window title carries the app name and the version",
           window.windowTitle() == f"KotobKast {app_version}", window.windowTitle())
+
+    # 5a1. the controls he found broken: spin arrows and the normalise switch
+    spin_boxes = (window.gap_spin, window.speed_spin, window.steps_spin, window.guidance_spin)
+    check("every spin box paints its own arrows",
+          all(isinstance(box, (ui_module.ArrowSpinBox, ui_module.ArrowDoubleSpinBox)) for box in spin_boxes),
+          str([type(box).__name__ for box in spin_boxes]))
+    probe = window.gap_spin
+    probe_option = ui_module.QStyleOptionSpinBox()
+    probe.initStyleOption(probe_option)
+    probe_style = probe.style()
+    up_rect = probe_style.subControlRect(probe_style.ComplexControl.CC_SpinBox, probe_option,
+                                         probe_style.SubControl.SC_SpinBoxUp, probe)
+    check("the up and down arrows have room inside the field",
+          up_rect.width() >= 8 and up_rect.height() >= 6 and probe.rect().contains(up_rect),
+          up_rect)
+    before_value = probe.value()
+    from PySide6.QtTest import QTest as _QTest
+    _QTest.mouseClick(probe, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, up_rect.center())
+    pump(app, 0.1)
+    check("clicking the arrow moves the value", probe.value() != before_value, f"{before_value} -> {probe.value()}")
+
+    normalise = window.normalize_check
+    check("the normalise control is a toggle, not a checkbox",
+          isinstance(normalise, ui_module.QPushButton) and normalise.isCheckable(), type(normalise).__name__)
+    check("it starts checked, as it should", normalise.isChecked(), normalise.isChecked())
+    _QTest.mouseClick(normalise, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                      normalise.rect().center())
+    pump(app, 0.1)
+    switched_off = not normalise.isChecked()
+    _QTest.mouseClick(normalise, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                      normalise.rect().center())
+    pump(app, 0.1)
+    check("and it can be switched off and on again with a click",
+          switched_off and normalise.isChecked(), f"off={switched_off} back={normalise.isChecked()}")
+
+    # 5a2. the Arabic name is the same everywhere
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    name_files = {
+        "desktop": (root / "packaging" / "kotobkast.desktop").read_text(encoding="utf-8"),
+        "control": (root / "packaging" / "debian" / "control").read_text(encoding="utf-8"),
+        "readme": (root / "README.md").read_text(encoding="utf-8"),
+    }
+    check("the Arabic name is written the same way in the desktop entry, the package and the README",
+          all("كتب كاست" in text for text in name_files.values())
+          and not any("كتوب كاست" in text for text in name_files.values()),
+          {key: "كتب كاست" in text for key, text in name_files.items()})
     check("window detects a backend at startup", ok and window.backend is not None)
     combos = window.voice_combos
     check("there are four voice pickers", len(combos) == 4, str(len(combos)))
