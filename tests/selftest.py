@@ -24,7 +24,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("XDG_CONFIG_HOME", tempfile.mkdtemp(prefix="vd-config-"))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
 
-from PySide6.QtCore import Qt  # noqa: E402
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt  # noqa: E402
+from PySide6.QtGui import QMouseEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from kotobkast import audio, backends  # noqa: E402
@@ -485,6 +486,52 @@ def main():
     check("the label beside it is a real label with the same text",
           window.normalize_label.text() == "تطبيع النص", window.normalize_label.text())
 
+    # a click on a real desktop starts with a press the widget has to accept,
+    # otherwise Qt hands the whole click to the parent and the switch stays dead
+    def send_mouse(kind, widget, point):
+        spot = QPoint(point)
+        event = QMouseEvent(
+            kind, QPointF(spot), widget.mapToGlobal(spot),
+            Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+        )
+        QApplication.sendEvent(widget, event)
+        return event
+
+    center = QPoint(normalise.width() // 2, normalise.height() // 2)
+    press = send_mouse(QEvent.Type.MouseButtonPress, normalise, center)
+    check("the switch accepts the press, so a real click reaches it", press.isAccepted(), press.isAccepted())
+    send_mouse(QEvent.Type.MouseButtonRelease, normalise, center)
+    pump(app, 0.25)
+    check("and the click turns it off", not normalise.isChecked(), normalise.isChecked())
+    send_mouse(QEvent.Type.MouseButtonPress, normalise, center)
+    send_mouse(QEvent.Type.MouseButtonRelease, normalise, center)
+    pump(app, 0.25)
+    check("and a second click turns it back on", normalise.isChecked(), normalise.isChecked())
+
+    label = window.normalize_label
+    send_mouse(QEvent.Type.MouseButtonPress, label, QPoint(label.width() // 2, label.height() // 2))
+    send_mouse(QEvent.Type.MouseButtonRelease, label, QPoint(label.width() // 2, label.height() // 2))
+    pump(app, 0.25)
+    label_off = not normalise.isChecked()
+    send_mouse(QEvent.Type.MouseButtonPress, label, QPoint(label.width() // 2, label.height() // 2))
+    send_mouse(QEvent.Type.MouseButtonRelease, label, QPoint(label.width() // 2, label.height() // 2))
+    pump(app, 0.25)
+    check("clicking its label toggles it too", label_off and normalise.isChecked(),
+          f"off={label_off} back={normalise.isChecked()}")
+
+    class _NoCaps:
+        supports = {}
+
+    saved_backend = window.backend
+    window.backend = _NoCaps()
+    window.apply_capabilities()
+    pump(app, 0.1)
+    check("it stays clickable even when the backend advertises no normalise capability",
+          normalise.isEnabled() and window.normalize_label.isEnabled(), normalise.isEnabled())
+    window.backend = saved_backend
+    window.apply_capabilities()
+    pump(app, 0.1)
+
     # 5a2. the Arabic name is the same everywhere
     import pathlib
     root = pathlib.Path(__file__).resolve().parent.parent
@@ -670,8 +717,8 @@ def main():
     check("choosing English reaches the params and the settings",
           window.params()["language"] == "en" and str(window.settings.value("language")) == "en",
           f"{window.params()['language']} {window.settings.value('language')}")
-    check("normalizing is disabled while English is selected",
-          not window.normalize_check.isEnabled() and "عربي" in window.normalize_check.toolTip(),
+    check("with English the switch stays clickable but says it does nothing",
+          window.normalize_check.isEnabled() and "عربي" in window.normalize_check.toolTip(),
           window.normalize_check.toolTip())
     window.language_combo.setCurrentIndex(0)
     pump(app, 0.1)

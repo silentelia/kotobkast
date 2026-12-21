@@ -11,6 +11,7 @@ from string import Template
 
 from PySide6.QtCore import (
     QEasingCurve,
+    QEvent,
     QPoint,
     QPropertyAnimation,
     QRectF,
@@ -337,6 +338,7 @@ class SlideSwitch(QWidget):
         super().__init__(parent)
         self._checked = bool(checked)
         self._offset = 1.0 if checked else 0.0
+        self._pressed = False
         self._colors = {"on": "#0d9488", "off": "#d0d5dd", "knob": "#ffffff", "edge": "#98a2b3"}
         self.setFixedSize(46, 26)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -381,9 +383,22 @@ class SlideSwitch(QWidget):
     def sizeHint(self):
         return QSize(46, 26)
 
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._pressed = True
+            self.setFocus(Qt.FocusReason.MouseFocusReason)
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
     def mouseReleaseEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
-            self.toggle()
+        was_pressed = getattr(self, "_pressed", False)
+        self._pressed = False
+        if event.button() == Qt.MouseButton.LeftButton and was_pressed:
+            if self.rect().contains(event.position().toPoint()):
+                self.toggle()
+            event.accept()
+            return
         super().mouseReleaseEvent(event)
 
     def keyPressEvent(self, event):
@@ -1098,7 +1113,7 @@ class MainWindow(QMainWindow):
         switch_row.setSpacing(8)
         self.normalize_label = QLabel("تطبيع النص")
         self.normalize_label.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.normalize_label.mouseReleaseEvent = lambda _event: self.normalize_check.toggle()
+        self.normalize_label.installEventFilter(self)
         switch_row.addWidget(self.normalize_label)
         switch_row.addWidget(self.normalize_check)
         normalize_tip = (
@@ -1321,13 +1336,14 @@ class MainWindow(QMainWindow):
                 )
         # Normalizing is Arabic work; with English selected it has nothing to do.
         arabic = self.current_language() != "en"
-        available = bool(caps.get("normalize", False)) and arabic
-        self.normalize_check.setEnabled(available)
-        self.normalize_label.setEnabled(available)
-        if not bool(caps.get("normalize", False)):
-            tip = "المحرك اللي متوصل مش بيدعم الإعداد ده"
-        elif not arabic:
+        # The switch stays clickable whatever the backend says: the setting is
+        # the app's, and a dead control is worse than one with no effect yet.
+        self.normalize_check.setEnabled(True)
+        self.normalize_label.setEnabled(True)
+        if not arabic:
             tip = "تطبيع النص للعربي بس، ومع الإنجليزي مفيش حاجة يتعمل."
+        elif not bool(caps.get("normalize", False)):
+            tip = "المحرك اللي متوصل مش بياخد إعداد التطبيع، فالبرنامج هيسيبه زي ما هو."
         else:
             tip = (
                 "بيحوّل الأرقام والمواعيد والعملات والاختصارات لكلام منطوق: «3:30» تبقى «تلاتة ونص». "
@@ -1724,6 +1740,13 @@ class MainWindow(QMainWindow):
             self._start_render()
         except Exception as exc:  # noqa: BLE001 - a failed press must never be silent
             self.decline("مش قادر أبدأ", f"حصل خطأ قبل ما التسجيل يبدأ: {type(exc).__name__}: {exc}")
+
+    def eventFilter(self, watched, event):
+        """A click on the normalise label works like a click on its switch."""
+        if watched is getattr(self, "normalize_label", None) and event.type() == QEvent.Type.MouseButtonRelease:
+            self.normalize_check.toggle()
+            return True
+        return super().eventFilter(watched, event)
 
     def note(self, message: str):
         """Say something small in the status line and the log, without a dialog."""
