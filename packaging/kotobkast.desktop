@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=KotobKast
+Name[ar]=كُتُب كاست
+GenericName=Dialogue audio maker
+GenericName[ar]=تحويل سكريبت لحوار صوتي
+Comment=Turn a written script into one audio file of a spoken dialogue, up to four voices
+Comment[ar]=حوّل سكريبت مكتوب إلى ملف صوتي واحد لحوار بأصوات متعددة
+Exec=kotobkast
+Icon=kotobkast
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+Keywords=tts;voice;dialogue;audio;صوت;حوار;
+StartupWMClass=kotobkast

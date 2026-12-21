@@ -1,0 +1,330 @@
+{
+  "_note": "Voice name families. 'names' are the spellings a backend may report; 'aliases' are extra spellings a writer may type. Arabic matching ignores diacritics, tatweel and alef/ya/ta-marbuta variants.",
+  "voices": [
+    {
+      "id": "ahmed",
+      "arabic": "أحمد",
+      "gender": "male",
+      "names": [
+        "Ahmed",
+        "Ahmad"
+      ],
+      "aliases": [
+        "احمد"
+      ]
+    },
+    {
+      "id": "ali",
+      "arabic": "علي",
+      "gender": "male",
+      "names": [
+        "Ali",
+        "Aly"
+      ],
+      "aliases": [
+        "على",
+        "علي"
+      ]
+    },
+    {
+      "id": "hassan",
+      "arabic": "حسن",
+      "gender": "male",
+      "names": [
+        "Hassan",
+        "Hasan"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "karim",
+      "arabic": "كريم",
+      "gender": "male",
+      "names": [
+        "Karim",
+        "Kareem"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "mahmoud",
+      "arabic": "محمود",
+      "gender": "male",
+      "names": [
+        "Mahmoud",
+        "Mahmud",
+        "Mahmood"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "mohammed",
+      "arabic": "محمد",
+      "gender": "male",
+      "names": [
+        "Mohammed",
+        "Mohamed",
+        "Muhammad",
+        "Mohammad"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "mostafa",
+      "arabic": "مصطفى",
+      "gender": "male",
+      "names": [
+        "Mostafa",
+        "Mustafa",
+        "Moustafa"
+      ],
+      "aliases": [
+        "مصطفي"
+      ]
+    },
+    {
+      "id": "ramy",
+      "arabic": "رامي",
+      "gender": "male",
+      "names": [
+        "Ramy",
+        "Rami"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "shaker",
+      "arabic": "شاكر",
+      "gender": "male",
+      "names": [
+        "Shaker",
+        "Shakir"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "tareq",
+      "arabic": "طارق",
+      "gender": "male",
+      "names": [
+        "Tareq",
+        "Tarek",
+        "Tarik",
+        "Tariq"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "yehia",
+      "arabic": "يحيى",
+      "gender": "male",
+      "names": [
+        "Yehia",
+        "Yahya",
+        "Yehya",
+        "Yahia"
+      ],
+      "aliases": [
+        "يحيي"
+      ]
+    },
+    {
+      "id": "youssef",
+      "arabic": "يوسف",
+      "gender": "male",
+      "names": [
+        "Youssef",
+        "Yousef",
+        "Yusuf",
+        "Yousif"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "abdelrahman",
+      "arabic": "عبد الرحمن",
+      "gender": "male",
+      "names": [
+        "Abdelrahman",
+        "Abdulrahman",
+        "Abdelrahman"
+      ],
+      "aliases": [
+        "عبدالرحمن"
+      ]
+    },
+    {
+      "id": "essam",
+      "arabic": "عصام",
+      "gender": "male",
+      "names": [
+        "Essam",
+        "Issam"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "hossam",
+      "arabic": "حسام",
+      "gender": "male",
+      "names": [
+        "Hossam",
+        "Husam"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "kamal",
+      "arabic": "كمال",
+      "gender": "male",
+      "names": [
+        "Kamal"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "omar",
+      "arabic": "عمر",
+      "gender": "male",
+      "names": [
+        "Omar",
+        "Umar"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "sayed",
+      "arabic": "سيد",
+      "gender": "male",
+      "names": [
+        "Sayed",
+        "Sayyed",
+        "Syed"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "zaki",
+      "arabic": "زكي",
+      "gender": "male",
+      "names": [
+        "Zaki"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "hadeer",
+      "arabic": "هدير",
+      "gender": "female",
+      "names": [
+        "Hadeer",
+        "Hadir"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "hanan",
+      "arabic": "حنان",
+      "gender": "female",
+      "names": [
+        "Hanan"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "mariam",
+      "arabic": "مريم",
+      "gender": "female",
+      "names": [
+        "Mariam",
+        "Maryam",
+        "Mariem",
+        "Miriam"
+      ],
+      "aliases": [
+        "مريم"
+      ]
+    },
+    {
+      "id": "rana",
+      "arabic": "رنا",
+      "gender": "female",
+      "names": [
+        "Rana"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "sarah",
+      "arabic": "سارة",
+      "gender": "female",
+      "names": [
+        "Sarah",
+        "Sara"
+      ],
+      "aliases": [
+        "ساره"
+      ]
+    },
+    {
+      "id": "yasmin",
+      "arabic": "ياسمين",
+      "gender": "female",
+      "names": [
+        "Yasmin",
+        "Yasmine",
+        "Yasmeen",
+        "Yasmen"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "yara",
+      "arabic": "يارا",
+      "gender": "female",
+      "names": [
+        "Yara"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "asmaa",
+      "arabic": "أسماء",
+      "gender": "female",
+      "names": [
+        "Asmaa",
+        "Asma",
+        "Asmae"
+      ],
+      "aliases": [
+        "اسماء"
+      ]
+    },
+    {
+      "id": "esraa",
+      "arabic": "إسراء",
+      "gender": "female",
+      "names": [
+        "Esraa",
+        "Israa",
+        "Esra"
+      ],
+      "aliases": [
+        "اسراء"
+      ]
+    },
+    {
+      "id": "omnia",
+      "arabic": "أمنية",
+      "gender": "female",
+      "names": [
+        "Omnia",
+        "Omneya",
+        "Omniah"
+      ],
+      "aliases": [
+        "امنية"
+      ]
+    }
+  ]
+}
