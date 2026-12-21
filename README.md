@@ -1,6 +1,6 @@
-# KotobKast 1.5.5 — كتب كاست
+# KotobKast 1.5.6 — كتب كاست
 
-**English** · [العربية](#كتب-كاست-بالعربي)
+**English** · [العربية](#بالعربي)
 
 KotobKast makes a **podcast dialogue** out of a written script: you write the
 conversation line by line, pick up to four voices, and it renders the whole thing
@@ -18,11 +18,11 @@ as one audio file on top of **VoiceTut-TTS**.
 
 | | |
 |---|---|
-| Ubuntu package (.deb) | [kotobkast_1.5.5_all.deb](https://github.com/silentelia/kotobkast/releases/download/v1.5.5/kotobkast_1.5.5_all.deb) |
-| Source code | [kotobkast-1.5.5-source.tar.gz](https://github.com/silentelia/kotobkast/releases/download/v1.5.5/kotobkast-1.5.5-source.tar.gz) |
+| Ubuntu package (.deb) | [kotobkast_1.5.6_all.deb](https://github.com/silentelia/kotobkast/releases/download/v1.5.6/kotobkast_1.5.6_all.deb) |
+| Source code | [kotobkast-1.5.6-source.tar.gz](https://github.com/silentelia/kotobkast/releases/download/v1.5.6/kotobkast-1.5.6-source.tar.gz) |
 
 ```
-sudo apt install ./kotobkast_1.5.5_all.deb
+sudo apt install ./kotobkast_1.5.6_all.deb
 ```
 
 VoiceTut-TTS is not included; it is installed separately. The app finds it on its
@@ -243,7 +243,7 @@ distributed here.
 
 <div dir="rtl">
 
-# كتب كاست بالعربي
+## بالعربي
 
 **كتب كاست** تطبيق سطح مكتب وظيفته أنه يحوّل سكريبت مكتوب إلى **حوار بودكاست**
 صوتي في ملف واحد، اعتمادًا على محرك **VoiceTut-TTS**: تكتب الحوار سطرًا لكل متحدث،
@@ -262,13 +262,13 @@ distributed here.
 
 | | |
 |---|---|
-| حزمة أوبونتو (.deb) | [kotobkast_1.5.5_all.deb](https://github.com/silentelia/kotobkast/releases/download/v1.5.5/kotobkast_1.5.5_all.deb) |
-| الكود المصدري | [kotobkast-1.5.5-source.tar.gz](https://github.com/silentelia/kotobkast/releases/download/v1.5.5/kotobkast-1.5.5-source.tar.gz) |
+| حزمة أوبونتو (.deb) | [kotobkast_1.5.6_all.deb](https://github.com/silentelia/kotobkast/releases/download/v1.5.6/kotobkast_1.5.6_all.deb) |
+| الكود المصدري | [kotobkast-1.5.6-source.tar.gz](https://github.com/silentelia/kotobkast/releases/download/v1.5.6/kotobkast-1.5.6-source.tar.gz) |
 
 طريقة التركيب:
 
 ```
-sudo apt install ./kotobkast_1.5.5_all.deb
+sudo apt install ./kotobkast_1.5.6_all.deb
 ```
 
 محرك VoiceTut-TTS غير مضمَّن في الحزمة، ويُثبَّت بشكل منفصل. البرنامج يبحث عنه

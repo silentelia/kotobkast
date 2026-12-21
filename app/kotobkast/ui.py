@@ -9,13 +9,25 @@ import time
 import unicodedata
 from string import Template
 
-from PySide6.QtCore import QPoint, QSettings, Qt, QThread, Signal
+from PySide6.QtCore import (
+    QEasingCurve,
+    QPoint,
+    QPropertyAnimation,
+    QRectF,
+    QSettings,
+    QSize,
+    Qt,
+    QThread,
+    Property,
+    Signal,
+)
 from PySide6.QtGui import (
     QColor,
     QFont,
     QFontDatabase,
     QIcon,
     QPainter,
+    QPen,
     QPixmap,
     QPolygon,
     QTextCursor,
@@ -289,6 +301,126 @@ def strip_tashkeel(edit) -> bool:
     cursor.setPosition(len(text), QTextCursor.MoveMode.KeepAnchor)
     cursor.insertText(cleaned)
     return True
+
+
+def tick_icon(color: str = "#ffffff", size: int = 16) -> QIcon:
+    """A checkmark drawn in code, for the switches that need a visible tick."""
+    pixmap = QPixmap(size, size)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    pen = QPen(QColor(color))
+    pen.setWidthF(2.2)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    painter.setPen(pen)
+    step = size / 16.0
+    painter.drawPolyline(
+        QPolygon(
+            [
+                QPoint(round(3 * step), round(8 * step)),
+                QPoint(round(6.5 * step), round(11.5 * step)),
+                QPoint(round(13 * step), round(4.5 * step)),
+            ]
+        )
+    )
+    painter.end()
+    return QIcon(pixmap)
+
+
+class SlideSwitch(QWidget):
+    """A small sliding switch: the knob sits right when it is on, left when it is off."""
+
+    toggled = Signal(bool)
+
+    def __init__(self, parent=None, checked: bool = False):
+        super().__init__(parent)
+        self._checked = bool(checked)
+        self._offset = 1.0 if checked else 0.0
+        self._colors = {"on": "#0d9488", "off": "#d0d5dd", "knob": "#ffffff", "edge": "#98a2b3"}
+        self.setFixedSize(46, 26)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setToolTip("")
+        self._animation = QPropertyAnimation(self, b"offset", self)
+        self._animation.setDuration(130)
+        self._animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
+
+    # the knob position, animated between 0 and 1
+    def get_offset(self) -> float:
+        return self._offset
+
+    def set_offset(self, value: float):
+        self._offset = max(0.0, min(1.0, float(value)))
+        self.update()
+
+    offset = Property(float, get_offset, set_offset)
+
+    def set_colors(self, colors: dict):
+        self._colors.update(colors)
+        self.update()
+
+    def isChecked(self) -> bool:
+        return self._checked
+
+    def setChecked(self, value: bool):
+        value = bool(value)
+        if value == self._checked:
+            return
+        self._checked = value
+        self._animation.stop()
+        self._animation.setStartValue(self._offset)
+        self._animation.setEndValue(1.0 if value else 0.0)
+        self._animation.start()
+        self.toggled.emit(value)
+
+    def toggle(self):
+        if self.isEnabled():
+            self.setChecked(not self._checked)
+
+    def sizeHint(self):
+        return QSize(46, 26)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.toggle()
+        super().mouseReleaseEvent(event)
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            self.toggle()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        track = self.rect().adjusted(1, 3, -1, -3)
+        radius = track.height() / 2.0
+        colors = self._colors
+        if not self.isEnabled():
+            track_color = QColor(colors["off"])
+            track_color.setAlpha(120)
+        elif self._checked:
+            track_color = QColor(colors["on"])
+        else:
+            track_color = QColor(colors["off"])
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(track_color)
+        painter.drawRoundedRect(track, radius, radius)
+        knob_size = track.height() - 4
+        left = track.left() + 2
+        right = track.right() - knob_size - 2
+        knob_x = left + (right - left) * self._offset
+        knob = QRectF(knob_x, track.top() + 2, knob_size, knob_size)
+        painter.setBrush(QColor(colors["knob"]))
+        painter.drawEllipse(knob)
+        if not self.isEnabled():
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(QPen(QColor(colors["edge"]), 1))
+            painter.drawRoundedRect(track, radius, radius)
+        painter.end()
 
 
 def tashkeel_bar(edit, notify) -> QWidget:
@@ -959,15 +1091,23 @@ class MainWindow(QMainWindow):
         self.language_combo.currentIndexChanged.connect(self.on_language_changed)
         language_box.addWidget(self.language_combo)
         second_row.addLayout(language_box)
-        self.normalize_check = QPushButton("تطبيع النص", objectName="Toggle")
-        self.normalize_check.setCheckable(True)
-        self.normalize_check.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.normalize_check.setChecked(bool(self.settings.value("normalize", True, type=bool)))
-        self.normalize_check.setToolTip(
+        self.normalize_check = SlideSwitch(checked=bool(self.settings.value("normalize", True, type=bool)))
+        self.normalize_switch_row = QWidget(objectName="Plain")
+        switch_row = QHBoxLayout(self.normalize_switch_row)
+        switch_row.setContentsMargins(0, 0, 0, 0)
+        switch_row.setSpacing(8)
+        self.normalize_label = QLabel("تطبيع النص")
+        self.normalize_label.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.normalize_label.mouseReleaseEvent = lambda _event: self.normalize_check.toggle()
+        switch_row.addWidget(self.normalize_label)
+        switch_row.addWidget(self.normalize_check)
+        normalize_tip = (
             "بيحوّل الأرقام والمواعيد والعملات والاختصارات لكلام منطوق: «3:30» تبقى «تلاتة ونص». "
             "اقفله لو السكريبت مكتوب بالكلام أصلاً."
         )
-        second_row.addWidget(self.normalize_check)
+        self.normalize_check.setToolTip(normalize_tip)
+        self.normalize_label.setToolTip(normalize_tip)
+        second_row.addWidget(self.normalize_switch_row)
         second_row.addStretch(1)
         advanced_outer.addLayout(second_row)
         self.advanced_hint = QLabel(
@@ -1054,6 +1194,13 @@ class MainWindow(QMainWindow):
     def apply_theme(self, theme: str):
         self.theme = "dark" if theme == "dark" else "light"
         install_arrow_style(self.theme)
+        if hasattr(self, "normalize_check"):
+            palette = THEMES[self.theme]
+            self.normalize_check.set_colors(
+                {"on": palette["accent"], "off": palette["input_border"],
+                 "knob": "#ffffff", "edge": palette["disabled_fg"]}
+            )
+            self.normalize_label.setStyleSheet(f"color: {palette['fg']};")
         self.setStyleSheet(stylesheet(self.theme))
         if hasattr(self, "theme_button"):
             self.theme_button.setText("نهاري" if self.theme == "dark" else "ليلي")
@@ -1174,16 +1321,20 @@ class MainWindow(QMainWindow):
                 )
         # Normalizing is Arabic work; with English selected it has nothing to do.
         arabic = self.current_language() != "en"
-        self.normalize_check.setEnabled(bool(caps.get("normalize", False)) and arabic)
+        available = bool(caps.get("normalize", False)) and arabic
+        self.normalize_check.setEnabled(available)
+        self.normalize_label.setEnabled(available)
         if not bool(caps.get("normalize", False)):
-            self.normalize_check.setToolTip("المحرك اللي متوصل مش بيدعم الإعداد ده")
+            tip = "المحرك اللي متوصل مش بيدعم الإعداد ده"
         elif not arabic:
-            self.normalize_check.setToolTip("تطبيع النص للعربي بس، ومع الإنجليزي مفيش حاجة يتعمل.")
+            tip = "تطبيع النص للعربي بس، ومع الإنجليزي مفيش حاجة يتعمل."
         else:
-            self.normalize_check.setToolTip(
+            tip = (
                 "بيحوّل الأرقام والمواعيد والعملات والاختصارات لكلام منطوق: «3:30» تبقى «تلاتة ونص». "
                 "اقفله لو السكريبت مكتوب بالكلام أصلاً."
             )
+        self.normalize_check.setToolTip(tip)
+        self.normalize_label.setToolTip(tip)
 
     # ------------------------------------------------------------------ playback
     def toggle_playback(self):

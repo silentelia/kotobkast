@@ -465,18 +465,25 @@ def main():
     check("clicking the arrow moves the value", probe.value() != before_value, f"{before_value} -> {probe.value()}")
 
     normalise = window.normalize_check
-    check("the normalise control is a toggle, not a checkbox",
-          isinstance(normalise, ui_module.QPushButton) and normalise.isCheckable(), type(normalise).__name__)
-    check("it starts checked, as it should", normalise.isChecked(), normalise.isChecked())
+    check("the normalise control is a sliding switch",
+          isinstance(normalise, ui_module.SlideSwitch), type(normalise).__name__)
+    check("it starts on, with the knob at the right", normalise.isChecked() and normalise.get_offset() == 1.0,
+          f"checked={normalise.isChecked()} offset={normalise.get_offset()}")
     _QTest.mouseClick(normalise, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
                       normalise.rect().center())
-    pump(app, 0.1)
+    pump(app, 0.25)
     switched_off = not normalise.isChecked()
+    check("a click slides it off, and the knob moves to the left",
+          switched_off and normalise.get_offset() == 0.0,
+          f"checked={normalise.isChecked()} offset={normalise.get_offset()}")
     _QTest.mouseClick(normalise, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
                       normalise.rect().center())
-    pump(app, 0.1)
-    check("and it can be switched off and on again with a click",
-          switched_off and normalise.isChecked(), f"off={switched_off} back={normalise.isChecked()}")
+    pump(app, 0.25)
+    check("and a second click slides it back on",
+          normalise.isChecked() and normalise.get_offset() == 1.0,
+          f"checked={normalise.isChecked()} offset={normalise.get_offset()}")
+    check("the label beside it is a real label with the same text",
+          window.normalize_label.text() == "تطبيع النص", window.normalize_label.text())
 
     # 5a2. the Arabic name is the same everywhere
     import pathlib
@@ -486,6 +493,22 @@ def main():
         "control": (root / "packaging" / "debian" / "control").read_text(encoding="utf-8"),
         "readme": (root / "README.md").read_text(encoding="utf-8"),
     }
+    check("the project ships the GPL-3.0 licence text",
+          (root / "LICENSE").exists()
+          and "GNU GENERAL PUBLIC LICENSE" in (root / "LICENSE").read_text(encoding="utf-8")
+          and "Version 3" in (root / "LICENSE").read_text(encoding="utf-8"),
+          (root / "LICENSE").exists())
+    copyright_text = (root / "packaging" / "debian" / "copyright").read_text(encoding="utf-8")
+    check("the package copyright file says GPL-3.0 and carries the text",
+          "License: GPL-3.0-only" in copyright_text and "GNU GENERAL PUBLIC LICENSE" in copyright_text,
+          copyright_text.splitlines()[6] if len(copyright_text.splitlines()) > 6 else "")
+    readme_text = (root / "README.md").read_text(encoding="utf-8")
+    check("the README is bilingual and states the licence",
+          "## بالعربي" in readme_text and "GNU General Public License" in readme_text,
+          [line for line in readme_text.splitlines() if line.startswith("## ")][:3])
+    build_script = (root / "build_deb.sh").read_text(encoding="utf-8")
+    check("the build installs the LICENSE file into the package",
+          "LICENSE" in build_script and "usr/share/doc" in build_script, "")
     check("the Arabic name is written the same way in the desktop entry, the package and the README",
           all("كتب كاست" in text for text in name_files.values())
           and not any("كتوب كاست" in text for text in name_files.values()),
