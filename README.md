@@ -14,6 +14,12 @@ as one audio file on top of **VoiceTut-TTS**.
 - **Linux (Ubuntu) only.** It is made and tested on Ubuntu. Windows and macOS are
   untested: no Windows or Mac machine was available to test them.
 
+## Screenshots
+
+![The KotobKast main window](screenshots/main-window.png)
+
+*The main window: pick the voices, write the script, press start.*
+
 ## Download
 
 | | |
@@ -257,6 +263,12 @@ distributed here.
 - **نظام التشغيل:** البرنامج معمول ليعمل على **لينكس أوبونتو**، وهو مبني ومختبَر
   على أوبونتو فقط. ويندوز وماك لم يتم اختبارهما، لأنه لم يكن هناك جهاز ويندوز أو
   ماك متاح للتجربة.
+
+## صور من البرنامج
+
+![الواجهة الرئيسية لكتب كاست](screenshots/main-window.png)
+
+*الواجهة الرئيسية: اختيار الأصوات، كتابة السكريبت، وملف الناتج.*
 
 ## التحميل
 
